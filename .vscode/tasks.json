@@ -1,64 +1,128 @@
-// See https://go.microsoft.com/fwlink/?LinkId=733558
-// for the documentation about the tasks.json format
+// // See https://go.microsoft.com/fwlink/?LinkId=733558
+// // for the documentation about the tasks.json format
+// {
+// 	"version": "2.0.0",
+// 	"tasks": [
+// 		{
+//             "label": "watch",
+//             "dependsOn": [
+//                 "npm: watch:tsc",
+//                 "npm: watch:esbuild"
+//             ],
+//             "presentation": {
+//                 "reveal": "never"
+//             },
+//             "group": {
+//                 "kind": "build",
+//                 "isDefault": true
+//             }
+//         },
+//         {
+//             "type": "npm",
+//             "script": "watch:esbuild",
+//             "group": "build",
+//             "problemMatcher": "$esbuild-watch",
+//             "isBackground": true,
+//             "label": "npm: watch:esbuild",
+//             "presentation": {
+//                 "group": "watch",
+//                 "reveal": "never"
+//             }
+//         },
+// 		{
+//             "type": "npm",
+//             "script": "watch:tsc",
+//             "group": "build",
+//             "problemMatcher": "$tsc-watch",
+//             "isBackground": true,
+//             "label": "npm: watch:tsc",
+//             "presentation": {
+//                 "group": "watch",
+//                 "reveal": "never"
+//             }
+//         },
+// 		{
+// 			"type": "npm",
+// 			"script": "watch-tests",
+// 			"problemMatcher": "$tsc-watch",
+// 			"isBackground": true,
+// 			"presentation": {
+// 				"reveal": "never",
+// 				"group": "watchers"
+// 			},
+// 			"group": "build"
+// 		},
+// 		{
+// 			"label": "tasks: watch-tests",
+// 			"dependsOn": [
+// 				"npm: watch",
+// 				"npm: watch-tests"
+// 			],
+// 			"problemMatcher": []
+// 		}
+// 	]
+// }
+
 {
-	"version": "2.0.0",
-	"tasks": [
-		{
-            "label": "watch",
-            "dependsOn": [
-                "npm: watch:tsc",
-                "npm: watch:esbuild"
-            ],
-            "presentation": {
-                "reveal": "never"
-            },
-            "group": {
-                "kind": "build",
-                "isDefault": true
-            }
-        },
-        {
-            "type": "npm",
-            "script": "watch:esbuild",
-            "group": "build",
-            "problemMatcher": "$esbuild-watch",
-            "isBackground": true,
-            "label": "npm: watch:esbuild",
-            "presentation": {
-                "group": "watch",
-                "reveal": "never"
-            }
-        },
-		{
-            "type": "npm",
-            "script": "watch:tsc",
-            "group": "build",
-            "problemMatcher": "$tsc-watch",
-            "isBackground": true,
-            "label": "npm: watch:tsc",
-            "presentation": {
-                "group": "watch",
-                "reveal": "never"
-            }
-        },
-		{
-			"type": "npm",
-			"script": "watch-tests",
-			"problemMatcher": "$tsc-watch",
-			"isBackground": true,
-			"presentation": {
-				"reveal": "never",
-				"group": "watchers"
-			},
-			"group": "build"
-		},
-		{
-			"label": "tasks: watch-tests",
-			"dependsOn": [
-				"npm: watch",
-				"npm: watch-tests"
-			],
-			"problemMatcher": []
-		}
-	]
+  "version": "2.0.0",
+  "tasks": [
+    // This task will be triggered by F5
+    {
+      "label": "build",
+      "dependsOn": [
+        "npm: compile" // Or whatever your build script is called
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "presentation": {
+        "reveal": "never"
+      },
+      "problemMatcher": []
+    },
+    // This is the long-running watch task for your development workflow
+    {
+      "label": "watch",
+      "dependsOn": ["npm: watch:tsc", "npm: watch:esbuild"],
+      "group": "build", // No longer the default
+      "isBackground": true,
+      "presentation": {
+        "reveal": "never"
+      },
+      "problemMatcher": []
+    },
+    // Other tasks...
+    {
+      "label": "npm: compile",
+      "type": "npm",
+      "script": "compile", // This script should run your tsc and vite build commands
+      "group": "build",
+      "problemMatcher": "$tsc"
+    },
+    {
+      "label": "npm: watch:esbuild",
+      "type": "npm",
+      "script": "watch:esbuild",
+      "group": "build",
+      "problemMatcher": "$esbuild-watch",
+      "isBackground": true,
+      "presentation": {
+        "group": "watch",
+        "reveal": "never"
+      }
+    },
+    {
+      "label": "npm: watch:tsc",
+      "type": "npm",
+      "script": "watch:tsc",
+      "group": "build",
+      "problemMatcher": "$tsc-watch",
+      "isBackground": true,
+      "presentation": {
+        "group": "watch",
+        "reveal": "never"
+      }
+    }
+  ]
 }

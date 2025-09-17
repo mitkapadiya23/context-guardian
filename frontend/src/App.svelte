@@ -1,47 +1,68 @@
 <script lang="ts">
-  import svelteLogo from './assets/svelte.svg'
-  import viteLogo from '/vite.svg'
-  import Counter from './lib/Counter.svelte'
+  import Tabs from "./components/Tabs.svelte";
+  import TabContent from "./components/TabContent.svelte";
+  import ContextTab from "./components/ContextTab.svelte";
+  import contextIcon from "./assets/context.svg";
+  import chatIcon from "./assets/chat.svg";
+  import { onMount } from "svelte";
+
+  const vscode = acquireVsCodeApi();
+
+  const tabData = [
+    { id: "tab1", title: "Tab 1", icon: contextIcon },
+    { id: "tab2", title: "Tab 2", icon: chatIcon },
+  ];
+
+  let activeTabId = tabData[0].id;
+  let extensionPayload: {
+    activeFile: string | null;
+    accessToken: string | null | undefined;
+  } = {
+    activeFile: null,
+    accessToken: null,
+  };
+
+  onMount(() => {
+    window.addEventListener("message", async (event) => {
+      const message = event.data;
+
+      switch (message.command) {
+        case "CurrentFile":
+          extensionPayload = message.payload;
+          break;
+      }
+    });
+  });
+
+  function githubAuth() {
+    vscode.postMessage({
+      command: "triggerGithubAuth",
+      text: "Hello from Svelte!",
+    });
+  }
 </script>
 
 <main>
-  <div>
-    <a href="https://vite.dev" target="_blank" rel="noreferrer">
-      <img src={viteLogo} class="logo" alt="Vite Logo" />
-    </a>
-    <a href="https://svelte.dev" target="_blank" rel="noreferrer">
-      <img src={svelteLogo} class="logo svelte" alt="Svelte Logo" />
-    </a>
-  </div>
-  <h1>Vite + Svelte</h1>
-
-  <div class="card">
-    <Counter />
-  </div>
-
-  <p>
-    Check out <a href="https://github.com/sveltejs/kit#readme" target="_blank" rel="noreferrer">SvelteKit</a>, the official Svelte app framework powered by Vite!
-  </p>
-
-  <p class="read-the-docs">
-    Click on the Vite and Svelte logos to learn more
-  </p>
+  {#if extensionPayload.accessToken}
+    <Tabs tabs={tabData} bind:activeTabId>
+      <svelte:fragment slot="content">
+        <TabContent tabId="tab1" {activeTabId}>
+          <ContextTab activeFile={extensionPayload.activeFile} />
+        </TabContent>
+        <TabContent tabId="tab2" {activeTabId}>
+          <h2>Tab 2 View</h2>
+          <p>This is the second tab's content.</p>
+        </TabContent>
+        <TabContent tabId="tab3" {activeTabId}>
+          <h2>Tab 3 View</h2>
+          <p>This is the third tab's content.</p>
+        </TabContent>
+      </svelte:fragment>
+    </Tabs>
+  {:else}
+    <button
+      class="border-white border-1 rounded-sm bg-blue px-5 py-10"
+      on:click={() => githubAuth()}>Github Login</button
+    >
+  {/if}
 </main>
-
-<style>
-  .logo {
-    height: 6em;
-    padding: 1.5em;
-    will-change: filter;
-    transition: filter 300ms;
-  }
-  .logo:hover {
-    filter: drop-shadow(0 0 2em #646cffaa);
-  }
-  .logo.svelte:hover {
-    filter: drop-shadow(0 0 2em #ff3e00aa);
-  }
-  .read-the-docs {
-    color: #888;
-  }
-</style>
